@@ -1,0 +1,38 @@
+{
+  "payment-api": {
+    "fix": [
+      "rollback_deployment"
+    ],
+    "recovered": {
+      "error_rate_pct": 0.2,
+      "p95_latency_ms": 185,
+      "cpu_pct": 34,
+      "memory_pct": 52,
+      "db_pool_active": 12
+    }
+  },
+  "order-service": {
+    "fix": [
+      "disable_feature_flag"
+    ],
+    "recovered": {
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 98,
+      "cpu_pct": 42,
+      "memory_pct": 49,
+      "db_pool_active": 9
+    }
+  },
+  "auth-gateway": {
+    "fix": [
+      "renew_certificate"
+    ],
+    "recovered": {
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 71,
+      "cpu_pct": 18,
+      "memory_pct": 39,
+      "db_pool_active": 0
+    }
+  }
+}

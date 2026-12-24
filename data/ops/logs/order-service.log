@@ -1,0 +1,63 @@
+2026-12-20T18:50:43 INFO Consumed order-events partition=3 lag=12
+2026-12-20T18:51:04 INFO Consumed order-events partition=3 lag=12
+2026-12-20T18:52:40 INFO GET /orders 200 48ms
+2026-12-20T18:53:34 INFO Consumed order-events partition=3 lag=12
+2026-12-20T18:54:15 INFO GET /orders 200 48ms
+2026-12-20T18:55:29 INFO POST /orders 201 97ms
+2026-12-20T18:56:17 INFO Consumed order-events partition=3 lag=12
+2026-12-20T18:57:44 INFO Consumed order-events partition=3 lag=12
+2026-12-20T18:58:14 INFO Consumed order-events partition=3 lag=12
+2026-12-20T18:59:20 INFO GET /orders 200 48ms
+2026-12-20T19:00:14 INFO GET /orders 200 48ms
+2026-12-20T19:00:55 INFO FeatureFlag changed key=recommendation-cache-v2 value=true
+2026-12-20T19:01:51 INFO POST /orders 201 97ms
+2026-12-20T19:02:25 INFO POST /orders 201 97ms
+2026-12-20T19:03:04 INFO GET /orders 200 48ms
+2026-12-20T19:04:58 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:05:56 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:06:20 INFO GET /orders 200 48ms
+2026-12-20T19:07:41 INFO POST /orders 201 97ms
+2026-12-20T19:08:25 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:08:40 WARN RecommendationCache size=412000 entries, eviction=none
+2026-12-20T19:09:29 INFO GET /orders 200 48ms
+2026-12-20T19:10:16 INFO GET /orders 200 48ms
+2026-12-20T19:11:15 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:12:35 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:13:16 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:14:19 WARN GC overhead: Pause Full (Ergonomics) 1840ms heap 3.4G->3.3G(4.0G)
+2026-12-20T19:14:37 INFO POST /orders 201 97ms
+2026-12-20T19:15:57 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:16:25 INFO POST /orders 201 97ms
+2026-12-20T19:17:14 INFO GET /orders 200 48ms
+2026-12-20T19:18:32 INFO POST /orders 201 97ms
+2026-12-20T19:18:53 WARN RecommendationCache size=981000 entries, eviction=none
+2026-12-20T19:19:05 INFO GET /orders 200 48ms
+2026-12-20T19:20:55 INFO GET /orders 200 48ms
+2026-12-20T19:21:09 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:21:40 WARN GC overhead: Pause Full (Ergonomics) 4210ms heap 3.9G->3.9G(4.0G)
+2026-12-20T19:22:10 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:23:27 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:23:32 ERROR java.lang.OutOfMemoryError: Java heap space at RecommendationCache.put(RecommendationCache.java:57)
+2026-12-20T19:24:04 INFO POST /orders 201 97ms
+2026-12-20T19:24:38 ERROR Container order-service-7d9f terminated reason=OOMKilled exitCode=137
+2026-12-20T19:25:24 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:26:12 INFO Application started version=v5.8.2 commit=11be0d7
+2026-12-20T19:26:29 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:27:16 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:28:55 INFO GET /orders 200 48ms
+2026-12-20T19:29:43 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:30:07 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:31:56 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:32:48 INFO POST /orders 201 97ms
+2026-12-20T19:33:09 WARN RecommendationCache size=733000 entries, eviction=none
+2026-12-20T19:33:49 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:34:21 INFO GET /orders 200 48ms
+2026-12-20T19:35:18 INFO POST /orders 201 97ms
+2026-12-20T19:36:10 INFO POST /orders 201 97ms
+2026-12-20T19:37:00 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:37:23 ERROR java.lang.OutOfMemoryError: Java heap space at RecommendationCache.put(RecommendationCache.java:57)
+2026-12-20T19:38:48 ERROR Container order-service-7d9f terminated reason=OOMKilled exitCode=137 restartCount=2
+2026-12-20T19:38:56 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:39:16 INFO Consumed order-events partition=3 lag=12
+2026-12-20T19:40:48 INFO GET /orders 200 48ms
+2026-12-20T19:41:32 INFO GET /orders 200 48ms

@@ -1,0 +1,54 @@
+2026-12-19T13:40:40 INFO POST /v1/payments 200 142ms
+2026-12-19T13:41:01 INFO HikariPool-1 stats (active=11, idle=39, waiting=0)
+2026-12-19T13:42:17 INFO POST /v1/payments 200 142ms
+2026-12-19T13:43:14 INFO POST /v1/payments 200 142ms
+2026-12-19T13:44:47 INFO POST /v1/payments 200 142ms
+2026-12-19T13:45:43 INFO HikariPool-1 stats (active=11, idle=39, waiting=0)
+2026-12-19T13:46:57 INFO HikariPool-1 stats (active=11, idle=39, waiting=0)
+2026-12-19T13:47:05 INFO HikariPool-1 stats (active=11, idle=39, waiting=0)
+2026-12-19T13:48:27 INFO POST /v1/payments 200 142ms
+2026-12-19T13:49:01 INFO POST /v1/payments 200 142ms
+2026-12-19T13:50:13 INFO POST /v1/payments 200 142ms
+2026-12-19T13:51:32 INFO HikariPool-1 stats (active=11, idle=39, waiting=0)
+2026-12-19T13:52:01 INFO HikariPool-1 stats (active=11, idle=39, waiting=0)
+2026-12-19T13:53:12 INFO HikariPool-1 stats (active=11, idle=39, waiting=0)
+2026-12-19T13:54:41 INFO HikariPool-1 stats (active=11, idle=39, waiting=0)
+2026-12-19T13:55:29 INFO Application started version=v2.14.0 commit=9f3ac21
+2026-12-19T13:55:34 INFO GET /v1/payments/{id} 200 31ms
+2026-12-19T13:56:14 INFO GET /v1/payments/{id} 200 31ms
+2026-12-19T13:57:37 INFO GET /v1/payments/{id} 200 31ms
+2026-12-19T13:58:51 INFO POST /v1/payments 200 142ms
+2026-12-19T13:59:48 INFO POST /v1/payments 200 142ms
+2026-12-19T14:00:40 WARN HikariPool-1 stats (active=27, idle=23, waiting=0)
+2026-12-19T14:00:44 INFO GET /v1/payments/{id} 200 31ms
+2026-12-19T14:01:21 INFO GET /v1/payments/{id} 200 31ms
+2026-12-19T14:02:09 INFO POST /v1/payments 200 142ms
+2026-12-19T14:03:48 INFO GET /v1/payments/{id} 200 31ms
+2026-12-19T14:04:06 INFO POST /v1/payments 200 142ms
+2026-12-19T14:05:24 INFO POST /v1/payments 200 142ms
+2026-12-19T14:05:53 WARN ProxyLeakTask - Connection leak detection triggered for conn48 at RefundReconcileService.reconcile(RefundReconcileService.java:88)
+2026-12-19T14:06:22 INFO GET /v1/payments/{id} 200 31ms
+2026-12-19T14:07:23 WARN HikariPool-1 stats (active=44, idle=6, waiting=2)
+2026-12-19T14:07:38 INFO GET /v1/payments/{id} 200 31ms
+2026-12-19T14:08:51 INFO POST /v1/payments 200 142ms
+2026-12-19T14:09:10 WARN ProxyLeakTask - Connection leak detection triggered for conn61 at RefundReconcileService.reconcile(RefundReconcileService.java:88)
+2026-12-19T14:09:46 INFO GET /v1/payments/{id} 200 31ms
+2026-12-19T14:10:34 INFO POST /v1/payments 200 142ms
+2026-12-19T14:11:22 ERROR POST /v1/payments 500 30012ms SQLTransientConnectionException
+2026-12-19T14:11:23 ERROR HikariPool-1 - Connection is not available, request timed out after 30000ms (total=50, active=50, idle=0, waiting=83)
+2026-12-19T14:11:59 INFO GET /v1/payments/{id} 200 31ms
+2026-12-19T14:12:05 INFO HikariPool-1 stats (active=11, idle=39, waiting=0)
+2026-12-19T14:12:13 ERROR HikariPool-1 - Connection is not available, request timed out after 30000ms (total=50, active=50, idle=0, waiting=121)
+2026-12-19T14:13:18 INFO HikariPool-1 stats (active=11, idle=39, waiting=0)
+2026-12-19T14:13:42 ERROR POST /v1/payments 500 30007ms SQLTransientConnectionException
+2026-12-19T14:14:17 WARN Readiness probe failed: /health/ready 503 (db pool exhausted)
+2026-12-19T14:14:39 INFO GET /v1/payments/{id} 200 31ms
+2026-12-19T14:15:36 INFO POST /v1/payments 200 142ms
+2026-12-19T14:16:44 ERROR POST /v1/payments 500 30021ms SQLTransientConnectionException
+2026-12-19T14:16:45 INFO POST /v1/payments 200 142ms
+2026-12-19T14:17:02 INFO HikariPool-1 stats (active=11, idle=39, waiting=0)
+2026-12-19T14:18:14 INFO GET /v1/payments/{id} 200 31ms
+2026-12-19T14:18:59 ERROR HikariPool-1 - Connection is not available, request timed out after 30000ms (total=50, active=50, idle=0, waiting=164)
+2026-12-19T14:19:05 INFO POST /v1/payments 200 142ms
+2026-12-19T14:20:55 INFO POST /v1/payments 200 142ms
+2026-12-19T14:21:24 INFO GET /v1/payments/{id} 200 31ms

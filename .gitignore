@@ -1,0 +1,12 @@
+.venv/
+var/
+.env
+__pycache__/
+.pytest_cache/
+*.pyc
+*.zip
+
+# 제출용 기획 문서(개인정보 포함)와 변환 스크립트
+*.hwp
+docs/기획문서.md
+scripts/build_hwp.py

@@ -1,0 +1,25 @@
+# Agent
+langchain==1.7.1
+langgraph==1.3.6
+langgraph-checkpoint-sqlite==3.2.0
+langchain-anthropic==1.9.3
+langchain-google-genai==4.6.1
+aiohttp==3.14.5
+langchain-text-splitters==1.2.0
+# MCP
+mcp==1.30.0
+langchain-mcp-adapters==0.3.2
+# RAG
+faiss-cpu==1.16.1
+fastembed==0.10.0
+rank-bm25==0.2.2
+# 구버전 VC++ 런타임이 설치된 Windows에서 최신 onnxruntime이 로드되지 않아 고정한다.
+onnxruntime==1.20.1; sys_platform == "win32"
+# 서비스
+fastapi==0.168.4
+uvicorn==0.58.0
+streamlit==1.69.0
+pydantic-settings==2.16.4
+httpx==0.29.0
+# 테스트
+pytest==9.2.0

@@ -1,0 +1,254 @@
+{
+  "payment-api": [
+    {
+      "time": "2026-12-19T13:50:00",
+      "error_rate_pct": 0.2,
+      "p95_latency_ms": 180,
+      "cpu_pct": 34,
+      "memory_pct": 52,
+      "db_pool_active": 11
+    },
+    {
+      "time": "2026-12-19T13:55:00",
+      "error_rate_pct": 0.2,
+      "p95_latency_ms": 190,
+      "cpu_pct": 35,
+      "memory_pct": 53,
+      "db_pool_active": 14
+    },
+    {
+      "time": "2026-12-19T14:00:00",
+      "error_rate_pct": 0.4,
+      "p95_latency_ms": 420,
+      "cpu_pct": 37,
+      "memory_pct": 55,
+      "db_pool_active": 27
+    },
+    {
+      "time": "2026-12-19T14:05:00",
+      "error_rate_pct": 1.9,
+      "p95_latency_ms": 2600,
+      "cpu_pct": 38,
+      "memory_pct": 56,
+      "db_pool_active": 42
+    },
+    {
+      "time": "2026-12-19T14:10:00",
+      "error_rate_pct": 38.5,
+      "p95_latency_ms": 30000,
+      "cpu_pct": 29,
+      "memory_pct": 57,
+      "db_pool_active": 50
+    },
+    {
+      "time": "2026-12-19T14:15:00",
+      "error_rate_pct": 61.2,
+      "p95_latency_ms": 30000,
+      "cpu_pct": 24,
+      "memory_pct": 57,
+      "db_pool_active": 50
+    }
+  ],
+  "order-service": [
+    {
+      "time": "2026-12-20T18:55:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 95,
+      "cpu_pct": 41,
+      "memory_pct": 48,
+      "db_pool_active": 9
+    },
+    {
+      "time": "2026-12-20T19:03:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 110,
+      "cpu_pct": 44,
+      "memory_pct": 58,
+      "db_pool_active": 9
+    },
+    {
+      "time": "2026-12-20T19:11:00",
+      "error_rate_pct": 0.3,
+      "p95_latency_ms": 340,
+      "cpu_pct": 63,
+      "memory_pct": 79,
+      "db_pool_active": 10
+    },
+    {
+      "time": "2026-12-20T19:19:00",
+      "error_rate_pct": 2.7,
+      "p95_latency_ms": 2900,
+      "cpu_pct": 92,
+      "memory_pct": 97,
+      "db_pool_active": 11
+    },
+    {
+      "time": "2026-12-20T19:27:00",
+      "error_rate_pct": 47.0,
+      "p95_latency_ms": 8200,
+      "cpu_pct": 97,
+      "memory_pct": 99,
+      "db_pool_active": 8
+    },
+    {
+      "time": "2026-12-20T19:35:00",
+      "error_rate_pct": 22.4,
+      "p95_latency_ms": 5100,
+      "cpu_pct": 90,
+      "memory_pct": 93,
+      "db_pool_active": 9
+    }
+  ],
+  "auth-gateway": [
+    {
+      "time": "2026-12-21T08:40:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 70,
+      "cpu_pct": 18,
+      "memory_pct": 39,
+      "db_pool_active": 0
+    },
+    {
+      "time": "2026-12-21T08:45:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 72,
+      "cpu_pct": 18,
+      "memory_pct": 39,
+      "db_pool_active": 0
+    },
+    {
+      "time": "2026-12-21T08:50:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 70,
+      "cpu_pct": 19,
+      "memory_pct": 39,
+      "db_pool_active": 0
+    },
+    {
+      "time": "2026-12-21T08:55:00",
+      "error_rate_pct": 0.2,
+      "p95_latency_ms": 74,
+      "cpu_pct": 18,
+      "memory_pct": 39,
+      "db_pool_active": 0
+    },
+    {
+      "time": "2026-12-21T09:00:00",
+      "error_rate_pct": 96.8,
+      "p95_latency_ms": 210,
+      "cpu_pct": 12,
+      "memory_pct": 39,
+      "db_pool_active": 0
+    },
+    {
+      "time": "2026-12-21T09:05:00",
+      "error_rate_pct": 97.1,
+      "p95_latency_ms": 205,
+      "cpu_pct": 12,
+      "memory_pct": 39,
+      "db_pool_active": 0
+    }
+  ],
+  "payment-db": [
+    {
+      "time": "2026-12-19T14:00:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 40,
+      "cpu_pct": 22,
+      "memory_pct": 45,
+      "db_pool_active": 0
+    },
+    {
+      "time": "2026-12-19T14:05:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 40,
+      "cpu_pct": 22,
+      "memory_pct": 45,
+      "db_pool_active": 0
+    },
+    {
+      "time": "2026-12-19T14:10:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 40,
+      "cpu_pct": 22,
+      "memory_pct": 45,
+      "db_pool_active": 0
+    },
+    {
+      "time": "2026-12-19T14:15:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 40,
+      "cpu_pct": 22,
+      "memory_pct": 45,
+      "db_pool_active": 0
+    }
+  ],
+  "inventory-service": [
+    {
+      "time": "2026-12-20T19:20:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 40,
+      "cpu_pct": 22,
+      "memory_pct": 45,
+      "db_pool_active": 0
+    },
+    {
+      "time": "2026-12-20T19:25:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 40,
+      "cpu_pct": 22,
+      "memory_pct": 45,
+      "db_pool_active": 0
+    },
+    {
+      "time": "2026-12-20T19:30:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 40,
+      "cpu_pct": 22,
+      "memory_pct": 45,
+      "db_pool_active": 0
+    },
+    {
+      "time": "2026-12-20T19:35:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 40,
+      "cpu_pct": 22,
+      "memory_pct": 45,
+      "db_pool_active": 0
+    }
+  ],
+  "idp-connector": [
+    {
+      "time": "2026-12-21T08:55:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 40,
+      "cpu_pct": 22,
+      "memory_pct": 45,
+      "db_pool_active": 0
+    },
+    {
+      "time": "2026-12-21T09:00:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 40,
+      "cpu_pct": 22,
+      "memory_pct": 45,
+      "db_pool_active": 0
+    },
+    {
+      "time": "2026-12-21T09:05:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 40,
+      "cpu_pct": 22,
+      "memory_pct": 45,
+      "db_pool_active": 0
+    },
+    {
+      "time": "2026-12-21T09:10:00",
+      "error_rate_pct": 0.1,
+      "p95_latency_ms": 40,
+      "cpu_pct": 22,
+      "memory_pct": 45,
+      "db_pool_active": 0
+    }
+  ]
+}

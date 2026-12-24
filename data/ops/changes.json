@@ -1,0 +1,50 @@
+[
+  {
+    "id": "CHG-3101",
+    "service": "payment-api",
+    "time": "2026-12-19T13:55:00",
+    "type": "deployment",
+    "summary": "v2.13.4 → v2.14.0: 환불 대사(RefundReconcileService) 배치 추가",
+    "rollback_to": "v2.13.4"
+  },
+  {
+    "id": "CHG-3077",
+    "service": "payment-api",
+    "time": "2026-12-12T10:10:00",
+    "type": "deployment",
+    "summary": "v2.13.3 → v2.13.4: 로그 포맷 변경",
+    "rollback_to": "v2.13.3"
+  },
+  {
+    "id": "CHG-3120",
+    "service": "order-service",
+    "time": "2026-12-20T19:00:00",
+    "type": "feature_flag",
+    "summary": "recommendation-cache-v2: OFF → ON (트래픽 100%)",
+    "rollback_to": "OFF"
+  },
+  {
+    "id": "CHG-3098",
+    "service": "order-service",
+    "time": "2026-12-18T11:00:00",
+    "type": "deployment",
+    "summary": "v5.8.1 → v5.8.2: 주문 상세 화면 문구 수정",
+    "rollback_to": "v5.8.1"
+  },
+  {
+    "id": "CHG-3131",
+    "service": "auth-gateway",
+    "time": "2026-12-21T08:38:00",
+    "type": "deployment",
+    "summary": "v3.2.0 → v3.2.1: 로그인 안내 문구 수정 (스모크 테스트 통과)",
+    "rollback_to": "v3.2.0"
+  },
+  {
+    "id": "CHG-2954",
+    "service": "auth-gateway",
+    "time": "2026-11-28T15:00:00",
+    "type": "config",
+    "summary": "DNS 관리 권한 정비: cert-renewer 서비스 계정 권한 축소",
+    "rollback_to": "이전 IAM 정책"
+  }
+]

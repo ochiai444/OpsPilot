@@ -1,0 +1,51 @@
+2026-12-21T08:30:10 INFO session cache hit ratio=0.97
+2026-12-21T08:31:49 INFO session cache hit ratio=0.97
+2026-12-21T08:32:58 INFO POST /oauth/token 200 63ms
+2026-12-21T08:33:38 INFO GET /oauth/jwks 200 4ms
+2026-12-21T08:34:31 INFO POST /oauth/token 200 63ms
+2026-12-21T08:35:07 INFO GET /oauth/jwks 200 4ms
+2026-12-21T08:36:56 INFO GET /oauth/jwks 200 4ms
+2026-12-21T08:37:15 INFO POST /oauth/token 200 63ms
+2026-12-21T08:38:15 INFO session cache hit ratio=0.97
+2026-12-21T08:38:59 INFO Application started version=v3.2.1 commit=77ad901
+2026-12-21T08:39:05 INFO POST /oauth/token 200 63ms
+2026-12-21T08:40:46 INFO GET /oauth/jwks 200 4ms
+2026-12-21T08:41:52 INFO POST /oauth/token 200 63ms
+2026-12-21T08:42:48 INFO session cache hit ratio=0.97
+2026-12-21T08:42:56 INFO Smoke test passed: 42/42 (v3.2.1)
+2026-12-21T08:43:49 INFO POST /oauth/token 200 63ms
+2026-12-21T08:44:08 INFO session cache hit ratio=0.97
+2026-12-21T08:45:30 INFO session cache hit ratio=0.97
+2026-12-21T08:46:10 INFO GET /oauth/jwks 200 4ms
+2026-12-21T08:47:33 INFO session cache hit ratio=0.97
+2026-12-21T08:48:27 INFO POST /oauth/token 200 63ms
+2026-12-21T08:49:59 INFO session cache hit ratio=0.97
+2026-12-21T08:50:48 INFO session cache hit ratio=0.97
+2026-12-21T08:51:44 INFO POST /oauth/token 200 63ms
+2026-12-21T08:52:45 INFO GET /oauth/jwks 200 4ms
+2026-12-21T08:53:25 INFO session cache hit ratio=0.97
+2026-12-21T08:54:41 INFO GET /oauth/jwks 200 4ms
+2026-12-21T08:55:28 INFO session cache hit ratio=0.97
+2026-12-21T08:55:36 WARN mTLS client certificate CN=auth-gateway.internal expires in 5 minutes (notAfter=2026-12-21T09:00:00)
+2026-12-21T08:56:28 INFO POST /oauth/token 200 63ms
+2026-12-21T08:57:15 INFO POST /oauth/token 200 63ms
+2026-12-21T08:58:04 INFO GET /oauth/jwks 200 4ms
+2026-12-21T08:59:01 INFO session cache hit ratio=0.97
+2026-12-21T09:00:35 INFO POST /oauth/token 200 63ms
+2026-12-21T09:00:36 ERROR TLS handshake failed peer=idp-connector:8443 alert=certificate_expired notAfter=2026-12-21T09:00:00
+2026-12-21T09:01:30 ERROR POST /oauth/token 502 upstream idp-connector unavailable
+2026-12-21T09:01:37 INFO POST /oauth/token 200 63ms
+2026-12-21T09:02:00 INFO POST /oauth/token 200 63ms
+2026-12-21T09:03:15 ERROR TLS handshake failed peer=idp-connector:8443 alert=certificate_expired notAfter=2026-12-21T09:00:00
+2026-12-21T09:03:45 INFO session cache hit ratio=0.97
+2026-12-21T09:04:03 INFO POST /oauth/token 200 63ms
+2026-12-21T09:05:04 INFO POST /oauth/token 200 63ms
+2026-12-21T09:05:50 ERROR cert-renewer job last success=2026-09-22 status=FAILED reason='ACME DNS challenge permission denied'
+2026-12-21T09:06:55 INFO GET /oauth/jwks 200 4ms
+2026-12-21T09:07:04 INFO session cache hit ratio=0.97
+2026-12-21T09:07:30 ERROR POST /oauth/token 502 upstream idp-connector unavailable
+2026-12-21T09:08:15 INFO GET /oauth/jwks 200 4ms
+2026-12-21T09:09:42 INFO GET /oauth/jwks 200 4ms
+2026-12-21T09:09:51 WARN Existing sessions unaffected; new login success ratio=0.03
+2026-12-21T09:10:13 INFO session cache hit ratio=0.97
+2026-12-21T09:11:08 INFO session cache hit ratio=0.97

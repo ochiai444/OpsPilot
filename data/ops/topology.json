@@ -1,0 +1,63 @@
+{
+  "payment-api": {
+    "description": "결제 승인·취소 API",
+    "owner": "결제플랫폼팀",
+    "tier": 1,
+    "depends_on": [
+      "payment-db"
+    ],
+    "used_by": [
+      "checkout-web"
+    ]
+  },
+  "order-service": {
+    "description": "주문 생성·조회",
+    "owner": "주문플랫폼팀",
+    "tier": 1,
+    "depends_on": [
+      "inventory-service"
+    ],
+    "used_by": [
+      "checkout-web"
+    ]
+  },
+  "auth-gateway": {
+    "description": "로그인·토큰 발급 게이트웨이",
+    "owner": "인증플랫폼팀",
+    "tier": 1,
+    "depends_on": [
+      "idp-connector"
+    ],
+    "used_by": [
+      "checkout-web",
+      "admin-web"
+    ]
+  },
+  "payment-db": {
+    "description": "결제 DB(PostgreSQL)",
+    "owner": "DBA팀",
+    "tier": 1,
+    "depends_on": [],
+    "used_by": [
+      "payment-api"
+    ]
+  },
+  "inventory-service": {
+    "description": "재고 조회",
+    "owner": "주문플랫폼팀",
+    "tier": 2,
+    "depends_on": [],
+    "used_by": [
+      "order-service"
+    ]
+  },
+  "idp-connector": {
+    "description": "사내 계정 저장소 연동",
+    "owner": "인증플랫폼팀",
+    "tier": 1,
+    "depends_on": [],
+    "used_by": [
+      "auth-gateway"
+    ]
+  }
+}
