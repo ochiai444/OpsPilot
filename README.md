@@ -4,7 +4,7 @@
 
 [![데모 영상 보기](docs/images/demo-preview.png)](docs/demo.mp4)
 
-이미지를 누르면 데모 영상(1분 32초)을 볼 수 있습니다. AI 응답을 기다리는 구간은 빠르게 재생했습니다.
+이미지를 누르면 데모 영상(1분 26초)을 볼 수 있습니다. 2026-12-24에 Gemini로 실제 분석한 결과를 새 화면에서 다시 재생해 녹화했습니다.
 
 ![Multi-Agent 구성도](docs/images/multi-agent.png)
 
