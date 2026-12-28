@@ -61,36 +61,53 @@ def check_stop(message: AIMessage) -> None:
 
 
 class RetryingGemini(ChatGoogleGenerativeAI):
-    """연결 문제는 두 번까지 다시 시도하고, 하루 무료 한도를 다 쓴 모델은 다음 모델로 바꾼다."""
+    """한도를 다 썼거나 응답이 늦거나 서버 오류가 난 모델은 잠시 쉬게 하고 바로 다음 모델로 바꾼다."""
 
     fallback_models: list[str] = []
-    _exhausted: ClassVar[dict[str, float]] = {}  # 모델 이름 → 다시 쓸 수 있는 시각
+    _paused: ClassVar[dict[str, float]] = {}  # 모델 이름 → 다시 쓸 수 있는 시각
 
     async def _agenerate(self, *args, **kwargs):
         models = list(dict.fromkeys([self.model, *self.fallback_models]))
-        available = [m for m in models if self._exhausted.get(m, 0) <= time.time()] or models[:1]
-        for name in available:
-            client = self if name == self.model else self.model_copy(update={"model": name})
-            try:
-                return await client._generate_with_retry(*args, **kwargs)
-            except ModelRateLimitError as exc:
-                if "PerDay" not in str(exc):
-                    raise
-                delay = re.search(r"retryDelay\W+(\d+)", str(exc))
-                self._exhausted[name] = time.time() + (int(delay[1]) if delay else 3600)
-                log.warning("%s의 하루 무료 한도를 다 썼습니다", name)
-                if name == available[-1]:
-                    raise
+        for turn in (1, 2):
+            ready = [m for m in models if self._paused.get(m, 0) <= time.time()]
+            for name in ready or [min(models, key=lambda m: self._paused[m])]:
+                client = self if name == self.model else self.model_copy(update={"model": name})
+                try:
+                    return await client._generate_with_retry(*args, **kwargs)
+                except (ModelRateLimitError, ModelAPIError, ModelTimeoutError, TimeoutError) as exc:
+                    error, (reason, seconds) = exc, pause_for(exc)
+                    self._paused[name] = time.time() + seconds
+                    log.warning("%s: %s. %d초 동안 다른 모델을 먼저 씁니다", name, reason, seconds)
+            # 모든 모델이 실패했을 때, 곧 풀리는 문제(분당 한도, 일시 오류)면 기다렸다가 한 번 더 시도한다.
+            wait = min(self._paused.get(m, 0) for m in models) - time.time()
+            if turn == 2 or wait > 60:
+                raise error
+            await asyncio.sleep(max(wait, 0))
 
     async def _generate_with_retry(self, *args, **kwargs):
+        """연결이 끊기면 같은 모델로 두 번까지 다시 시도한다."""
         for attempt in (1, 2, 3):
             try:
                 return await super()._agenerate(*args, **kwargs)
+            except TimeoutError:
+                raise
             except NETWORK_ERRORS as exc:
                 log.warning("%s 연결 문제(시도 %d/3): %r", self.model, attempt, exc)
                 if attempt == 3:
                     raise
                 await asyncio.sleep(attempt)
+
+
+def pause_for(exc: Exception) -> tuple[str, int]:
+    """실패 이유와 그 모델을 쉬게 할 시간(초)."""
+    text = str(exc)
+    if isinstance(exc, ModelRateLimitError):
+        daily = "PerDay" in text
+        delay = re.search(r"retryDelay\W+(\d+)", text)
+        return ("하루 무료 한도를 다 썼습니다" if daily else "분당 한도에 걸렸습니다"), int(delay[1]) + 1 if delay else 3600 if daily else 30
+    if isinstance(exc, (ModelTimeoutError, TimeoutError)) or "504" in text:
+        return "응답이 늦습니다", 300
+    return "서버 오류가 났습니다", 20
 
 
 class LLM:
@@ -107,7 +124,7 @@ class LLM:
         effort = settings.llm_effort_deep if deep else settings.llm_effort_light
         if settings.provider == "gemini":
             return RetryingGemini(
-                model=model, thinking_level=effort, max_output_tokens=32000, max_retries=5, timeout=settings.llm_timeout,
+                model=model, thinking_level=effort, max_output_tokens=32000, max_retries=1, timeout=settings.llm_timeout,
                 rate_limiter=self._limiter,
                 fallback_models=[m.strip() for m in settings.gemini_fallback_models.split(",") if m.strip()],
             )

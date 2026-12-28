@@ -8,7 +8,7 @@
 
 ![Multi-Agent 구성도](docs/images/multi-agent.png)
 
-실제 LLM으로 예시 3건을 처리한 기록은 [docs/실행결과.md](docs/실행결과.md)에 있습니다.
+실제 LLM으로 예시 3건을 처리한 기록은 [docs/실행결과.md](docs/실행결과.md)에 있습니다. 가상 장애 10건으로 평가한 결과는 [docs/평가결과.md](docs/평가결과.md)에 있으며, `python eval/run_eval.py`로 다시 실행할 수 있습니다.
 
 ![진단 화면](docs/images/screen-diagnosis.png)
 
@@ -26,7 +26,7 @@ python run.py
 
 `.env`에 다음 중 하나를 입력합니다.
 
-- **무료**: [Google AI Studio](https://aistudio.google.com/apikey)에서 발급한 키를 `GEMINI_API_KEY`에 입력합니다(만 18세 이상). 무료 등급에 보낸 내용은 Google 제품 개선에 쓰일 수 있으므로 실제 회사 데이터는 넣지 마세요.
+- **무료**: [Google AI Studio](https://aistudio.google.com/apikey)에서 발급한 키를 `GEMINI_API_KEY`에 입력합니다(만 18세 이상). 무료 등급에 보낸 내용은 Google 제품 개선에 쓰일 수 있으므로 가상 데이터만 넣으세요.
 - **Claude**: `ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart`. API 크레딧이 필요합니다.
 
 두 키를 모두 입력하면 Claude를 사용합니다. 바꾸려면 `LLM_PROVIDER`를 지정하고 서버를 다시 시작하세요.
@@ -57,7 +57,7 @@ python scripts/run_demo.py http://127.0.0.1:8001
 | `app/rag.py` | 문서 분할, FAISS + BM25 검색 |
 | `app/ops_mcp.py` | 운영 시스템 MCP 서버(시뮬레이션) |
 | `app/service.py`, `app/api.py` | 실행·승인·대화 관리, FastAPI |
-| `ui/streamlit_app.py` | 화면 |
+| `ui/streamlit_app.py` | 화면. 이 파일만 실행해도 분석 서버가 함께 켜진다 |
 | `data/` | 가상 운영 데이터와 지식 문서 |
 | `var/` | 실행 중 생성되는 DB와 캐시(삭제하면 초기화) |
 

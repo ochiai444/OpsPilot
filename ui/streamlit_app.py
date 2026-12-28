@@ -1,14 +1,17 @@
 """OpsPilot 화면. 모든 처리는 API가 담당하고 이 파일은 표시와 입력만 맡는다."""
 import os
+import time
+from html import escape
 from pathlib import Path
 
 import httpx
 import streamlit as st
+from backend import healthy, start_local_api
 from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 API = os.environ.get("API_URL") or "http://127.0.0.1:8000"
-STATUS = {"running": "🔵 분석 중", "awaiting_approval": "🟠 승인 대기", "completed": "🟢 완료", "failed": "🔴 중단됨"}
+STATUS = {"running": "분석 중", "awaiting_approval": "승인 대기", "completed": "완료", "failed": "중단됨"}
 STEPS = ["접수", "분류", "로그 분석", "지식 검색", "진단", "검토", "승인", "실행", "보고서"]
 LEVEL = {"high": "높음", "medium": "보통", "low": "낮음"}
 ACTION = {
@@ -17,7 +20,10 @@ ACTION = {
 }
 DOC_TYPE = {"runbook": "런북", "incident": "과거 장애", "policy": "정책"}
 
-st.set_page_config(page_title="OpsPilot · 장애 대응", page_icon="🛟", layout="wide")
+MENU = {"home": "홈", "incidents": "장애 목록", "knowledge": "지식 베이스"}
+
+st.set_page_config(page_title="OpsPilot | 장애 대응 센터", page_icon="🛟", layout="wide", initial_sidebar_state="collapsed")
+st.html(Path(__file__).with_name("style.css"))
 
 
 class ApiError(Exception):
@@ -60,61 +66,138 @@ def escape_tilde(value):
     return value
 
 
-def open_incident(incident_id: str | None):
-    st.session_state.view = "incident" if incident_id else "new"
-    st.session_state.incident_id = incident_id
+def go(view: str, incident_id: str | None = None):
+    """화면을 옮기고 주소에도 남긴다. 새로고침하거나 링크를 공유해도 같은 화면이 열린다."""
+    st.session_state.view, st.session_state.incident_id = view, incident_id
+    st.query_params.clear()
     if incident_id:
-        st.query_params["incident"] = incident_id  # 새로고침하거나 링크를 공유해도 같은 장애를 연다
-    else:
-        st.query_params.clear()
+        st.query_params["incident"] = incident_id
+    elif view != "home":
+        st.query_params["page"] = view
 
 
-def fill_sample(sample: dict):
+def start_sample(sample: dict):
     st.session_state.title, st.session_state.description = sample["title"], sample["description"]
+    go("new")
 
 
-def sidebar(health: dict):
-    with st.sidebar:
-        st.title("🛟 OpsPilot")
-        st.caption("근거로 진단하고 승인받아 조치하는 장애 대응 Agent")
-        st.button("새 장애 접수", type="primary", width="stretch", on_click=open_incident, args=(None,))
-        if st.button("지식 베이스", width="stretch"):
-            st.query_params.clear()
-            st.session_state.view = "knowledge"
-        st.subheader("최근 장애")
-        items = attempt("GET", "/api/incidents") or []
-        if not items:
-            st.caption("아직 접수된 장애가 없습니다.")
-        for item in items[:20]:
-            label = f"{STATUS[item['status']].split()[0]} {item['severity'] or '분류 전'} · {item['title']}"
-            st.button(label, key=item["id"], width="stretch", on_click=open_incident, args=(item["id"],))
-        st.divider()
-        st.caption(f"모델 {health['model']} · 문서 {health['documents']}건 · MCP 도구 {len(health['mcp_tools'])}개")
-        if health["search_mode"] != "hybrid":
-            st.warning("임베딩 모델을 불러오지 못해 키워드 검색만 사용합니다.")
+def badge(kind: str, text: str) -> str:
+    return f'<span class="badge {escape(kind)}">{escape(text)}</span>'
 
 
-def new_page(provider: str):
-    st.header("어떤 장애가 발생했나요?")
-    st.write("증상을 알려 주시면 로그와 과거 장애를 조사해 원인과 조치 계획을 제안합니다. 승인 전에는 어떤 조치도 실행하지 않습니다.")
-    samples = attempt("GET", "/api/samples") or []
-    if samples:
-        st.caption("예시로 시작하기 (가상의 운영 환경)")
-        for column, sample in zip(st.columns(len(samples)), samples):
-            column.button(sample["title"], width="stretch", on_click=fill_sample, args=(sample,))
-    if provider == "gemini":
-        st.warning("무료 Gemini API에 보낸 내용은 Google의 제품 개선에 쓰일 수 있습니다. 실제 회사 로그나 고객 정보는 입력하지 마세요.")
-    with st.form("incident"):
+def heading(title: str, text: str = ""):
+    st.html(f'<div class="title"><h1>{escape(title)}</h1><p>{escape(text)}</p></div>')
+
+
+def navigation():
+    with st.container(key="nav", horizontal=True, vertical_alignment="center"):
+        st.html(f'<div class="brand"><i></i>OpsPilot</div>', width="content")
+        for view, label in MENU.items():
+            prefix = "on" if st.session_state.view == view else "to"
+            st.button(label, key=f"{prefix}_{view}", type="tertiary", on_click=go, args=(view,))
+        st.space("stretch")
+        st.button("장애 접수", key="to_new", type="primary", on_click=go, args=("new",))
+
+
+def footer(health: dict):
+    st.html(f"""<div class="foot"><b>OpsPilot</b> 가상 쇼핑몰의 장애 대응 센터<br>
+        서비스, 로그, 지표는 모두 가상 데이터이며 조치도 시뮬레이션으로 실행됩니다.<br>
+        AI 모델 {escape(health["model"])} / 지식 문서 {health["documents"]}건 / 운영 도구 {len(health["mcp_tools"])}개</div>""")
+    if health["search_mode"] != "hybrid":
+        st.warning("임베딩 모델을 불러오지 못해 키워드 검색만 사용합니다.")
+
+
+def sparkline(values: list[float]) -> str:
+    top = max(max(values), 5)
+    bars = "".join(f'<i style="height:{max(v / top * 28, 2):.0f}px"></i>' for v in values)
+    return f'<div class="spark{" bad" if values[-1] >= 10 else ""}" aria-hidden="true">{bars}</div>'
+
+
+def service_board(services: list[dict]):
+    rows = ""
+    for item in sorted(services, key=lambda s: -s["error_rates"][-1]):
+        rate = item["error_rates"][-1]
+        state = '<span class="down">장애</span>' if rate >= 10 else '<span class="up">정상</span>'
+        rows += (f'<div class="row"><div>{escape(item["description"])}<small>{escape(item["name"])}</small></div>'
+                 f'{sparkline(item["error_rates"])}<div class="num">{rate:g}%</div>{state}</div>')
+    st.html(f'<div class="board"><header>서비스 현황<span>장애 시점의 가상 에러율</span></header>{rows}</div>')
+
+
+def incident_rows(items: list[dict]):
+    for item in items:
+        with st.container(key=f"row_{item['id']}", horizontal=True, vertical_alignment="center"):
+            st.html(badge(item["severity"], item["severity"] or "분류 전"), width="content")
+            st.button(item["title"], key=item["id"], type="tertiary", on_click=go, args=("incident", item["id"]))
+            st.space("stretch")
+            st.html(f"<small>{item['created_at'].replace('T', ' ')[:16]}</small>", width="content")
+            st.html(badge(item["status"], STATUS[item["status"]]), width="content")
+
+
+def home_page():
+    services, samples = attempt("GET", "/api/services") or [], attempt("GET", "/api/samples") or []
+    with st.container(key="hero"):
+        left, right = st.columns([1.05, 1], gap="large", vertical_alignment="center")
+        with left:
+            st.html("""<div class="hero"><h1>장애 원인은 근거로 찾고, 조치는 사람이 승인합니다</h1>
+                <p>증상만 알려 주세요. AI Agent들이 로그와 지표, 변경 이력, 과거 장애를 함께 조사해 원인과 조치를 제안합니다.</p></div>""")
+            with st.container(horizontal=True):
+                st.button("장애 접수하기", type="primary", on_click=go, args=("new",))
+                st.button("처리한 장애 보기", on_click=go, args=("incidents",))
+        with right:
+            if services:
+                service_board(services)
+
+    st.html('<div class="section"><h2>가상 장애로 체험하기</h2><p>실제로 자주 겪는 상황을 본떠 만들었습니다. 하나를 고르면 내용이 채워집니다.</p></div>')
+    names = [s["name"] for s in services]
+    for number, (column, sample) in enumerate(zip(st.columns(len(samples) or 1), samples)):
+        with column, st.container(key=f"card_{number}"):
+            service = next((n for n in names if n in sample["description"]), "")
+            st.html(f'<div class="scene"><small>{escape(service)}</small><h3>{escape(sample["title"])}</h3><p>{escape(sample["description"])}</p></div>')
+            st.button("이 장애 분석하기", key=f"sample_{number}", width="stretch", on_click=start_sample, args=(sample,))
+
+    st.html("""<div class="section"><h2>접수부터 보고서까지</h2></div><ol class="flow">
+        <li><b>접수</b>개인정보를 가리고 등급과 영향 서비스를 정합니다.</li><li><b>조사</b>로그 분석과 지식 검색을 동시에 진행합니다.</li>
+        <li><b>진단</b>가설을 비교하고 별도의 검토 Agent가 다시 확인합니다.</li><li><b>승인</b>담당자가 고른 조치만 실행하고 회복을 확인합니다.</li>
+        <li><b>보고서</b>타임라인과 재발 방지 대책을 정리해 남깁니다.</li></ol>
+        <div class="proof"><div><b>10 / 10</b>원인을 맞힌 장애</div><div><b>9 / 10</b>조치까지 정확한 장애</div>
+        <p>직접 만든 가상 장애 10건을 한 번씩 진단한 결과입니다. 실제 운영 환경의 정확도는 아닙니다.</p></div>""")
+
+    items = attempt("GET", "/api/incidents") or []
+    if items:
+        st.html('<div class="section"><h2>최근 장애</h2></div>')
+        incident_rows(items[:5])
+
+
+def incidents_page():
+    heading("장애 목록", "접수한 장애의 진행 상황과 결과를 확인합니다.")
+    items = attempt("GET", "/api/incidents")
+    if items is None:
+        return
+    chosen = st.segmented_control("상태", ["전체", *STATUS.values()], default="전체", label_visibility="collapsed")
+    shown = [i for i in items if chosen in (None, "전체", STATUS[i["status"]])]
+    incident_rows(shown)
+    if not shown:
+        st.info("아직 접수된 장애가 없습니다. 오른쪽 위의 '장애 접수'로 시작하세요." if not items else "이 상태의 장애가 없습니다.")
+
+
+def new_page():
+    heading("어떤 장애가 발생했나요?", "증상을 적으면 원인과 조치 계획을 제안합니다. 승인 전에는 어떤 조치도 실행하지 않습니다.")
+    form, side = st.columns([1.9, 1], gap="large")
+    with side:
+        st.subheader("가상 장애 불러오기")
+        for sample in attempt("GET", "/api/samples") or []:
+            st.button(sample["title"], width="stretch", on_click=start_sample, args=(sample,))
+        st.caption("이 서비스는 가상 쇼핑몰의 데이터로 동작합니다. 로그를 첨부할 때도 가상으로 만든 로그를 넣어 주세요.")
+    with form, st.form("incident"):
         title = st.text_input("제목", key="title", max_chars=120, placeholder="예: 결제 승인 API 5xx 급증")
-        description = st.text_area("증상", key="description", height=130, max_chars=5000, placeholder="언제부터, 어떤 서비스에서, 어떤 증상이 있는지 적어 주세요.")
-        upload = st.file_uploader("로그 첨부 (선택, 6만 자 이내)", type=["log", "txt"])
-        st.caption("이메일, 전화번호, 비밀번호, 토큰 등은 분석 전에 자동으로 가립니다.")
+        description = st.text_area("증상", key="description", height=170, max_chars=5000, placeholder="언제부터, 어떤 서비스에서, 어떤 증상이 있는지 적어 주세요.")
+        upload = st.file_uploader("가상 로그 첨부 (선택, 6만 자 이내)", type=["log", "txt"])
         if st.form_submit_button("분석 시작", type="primary"):
             logs = upload.getvalue().decode("utf-8", errors="replace") if upload else ""
             if len(logs) > 60000:
                 st.error(f"첨부 로그가 {len(logs):,}자입니다. 장애 시각 전후만 남겨 6만 자 이내로 줄여 주세요.")
             elif created := attempt("POST", "/api/incidents", json={"title": title, "description": description, "logs": logs}):
-                open_incident(created["id"])
+                go("incident", created["id"])
                 st.rerun()
 
 
@@ -123,21 +206,18 @@ def evidence_list(ids: list[str], evidence: dict):
         for raw in ids:
             key = raw.strip("[] ")
             st.markdown(f"**{key}**")
-            st.code(evidence.get(key, "⚠️ 원문을 확인할 수 없는 근거입니다."), language=None, wrap_lines=True)
+            st.code(evidence.get(key, "원문을 확인할 수 없는 근거입니다."), language=None, wrap_lines=True)
 
 
 def progress(data: dict):
     done = {e["agent"] for e in data["events"]}
-    current = data["events"][-1]["agent"] if data["events"] else ""
-    marks = [f"**:blue[{s}]**" if s == current and data["status"] == "running" else f"✓ {s}" if s in done else f":gray[{s}]" for s in STEPS]
-    st.markdown(" → ".join(marks))
+    current = data["events"][-1]["agent"] if data["events"] and data["status"] == "running" else ""
+    st.html('<ol class="steps">' + "".join(f'<li class="{"now" if s == current else "done" if s in done else ""}">{s}</li>' for s in STEPS) + "</ol>")
 
 
 def timeline(events: list[dict]):
-    icon = {"info": "▫️", "tool": "🔧", "result": "✅", "error": "⚠️"}
-    for event in events:
-        body = f"`{event['text']}`" if event["kind"] == "tool" and "(" in event["text"] else event["text"]
-        st.markdown(f"{icon[event['kind']]} :gray[{event['at'][11:]}] **{event['agent']}** {body}")
+    rows = "".join(f'<li><time>{e["at"][11:]}</time><b>{escape(e["agent"])}</b><span class="{escape(e["kind"])}">{escape(e["text"])}</span></li>' for e in events)
+    st.html(f'<ol class="log">{rows}</ol>')
 
 
 @st.fragment(run_every=1.5)
@@ -156,7 +236,7 @@ def live(incident_id: str):
 def diagnosis_tab(data: dict):
     diagnosis, evidence = data["diagnosis"], data["evidence"]
     st.subheader("근본 원인")
-    st.info(diagnosis["root_cause"])
+    st.html(f'<div class="cause">{escape(data["raw_cause"])}</div>')
     st.markdown(f"**고객 영향** {diagnosis['customer_impact']}")
     st.markdown(f"**{data['triage']['severity']} 판단 근거** {data['triage']['severity_reason']}")
     st.subheader("검토한 가설")
@@ -188,7 +268,7 @@ def action_tab(data: dict):
         st.subheader("실행 결과")
         st.caption("조치는 시뮬레이션 환경에서 실행됩니다.")
         for item in data["executions"]:
-            st.markdown(f"{'✅' if item['ok'] else '👤' if item['ok'] is None else '⚠️'} **{item['title']}** · {item['target']} · 승인 {item['approved_by']}  \n{item['message']}")
+            st.markdown(f"{':green-badge[완료]' if item['ok'] else ':gray-badge[수동]' if item['ok'] is None else ':red-badge[실패]'} **{item['title']}** · {item['target']} · 승인 {item['approved_by']}  \n{item['message']}")
         recovery_panel(data)
     review = data["review"]
     if waiting and review["verdict"] == "revise":
@@ -264,10 +344,11 @@ def incident_page(incident_id: str):
     data = attempt("GET", f"/api/incidents/{incident_id}")
     if not data:
         return
-    raw_report, evidence = data["report"], data["evidence"]
-    data = escape_tilde(data) | {"evidence": evidence, "raw_report": raw_report}
-    st.header(data["title"])
-    st.caption(f"{STATUS[data['status']]} · {data['severity'] or '등급 분류 전'} · {incident_id} · 접수 {data['created_at'].replace('T', ' ')}")
+    st.html(f"""<div class="title">{badge(data["severity"], data["severity"] or "분류 전")} {badge(data["status"], STATUS[data["status"]])}
+        <h1>{escape(data["title"])}</h1><p>{escape(incident_id)}, {data["created_at"].replace("T", " ")} 접수</p></div>""")
+    # HTML로 보여 주는 값과 원문이 필요한 값은 Markdown용 변환을 하지 않는다.
+    raw = {"evidence": data["evidence"], "raw_report": data["report"], "events": data["events"], "raw_cause": (data["diagnosis"] or {}).get("root_cause", "")}
+    data = escape_tilde(data) | raw
     if data["status"] == "running":
         live(incident_id)
         return
@@ -296,7 +377,7 @@ def incident_page(incident_id: str):
 
 
 def knowledge_page():
-    st.header("지식 베이스")
+    heading("지식 베이스", "런북, 과거 장애, 운영 정책을 뜻과 키워드로 함께 검색합니다.")
     query = st.text_input("검색", placeholder="예: 커넥션 풀이 고갈됐을 때 재시작해도 되나요?")
     data = attempt("GET", "/api/knowledge", params={"query": query})
     if not data:
@@ -315,20 +396,37 @@ def knowledge_page():
     )
 
 
-try:
-    health_info = api("GET", "/health")
-except ApiError as error:
-    st.error(str(error))
-    st.button("다시 연결")
+def connect() -> dict:
+    """분석 서버에 연결한다. 같은 컴퓨터의 서버가 꺼져 있으면 켜고 준비될 때까지 기다린다."""
+    global API
+    API = st.session_state.get("api", API)  # 한 번 찾은 서버를 계속 쓴다
+    if health := healthy(API):
+        return health
+    if not API.startswith(("http://127.0.0.1", "http://localhost")):
+        st.error(f"분석 서버({API})에 연결할 수 없습니다.")
+        st.button("다시 연결")
+        st.stop()
+    API, process = start_local_api()
+    with st.spinner("분석 서버를 준비하고 있습니다. 처음 실행할 때는 몇 분 걸릴 수 있습니다."):
+        while process.poll() is None:
+            if health := healthy(API):
+                st.session_state.api = API
+                return health
+            time.sleep(1)
+    start_local_api.clear()
+    st.error("분석 서버를 시작하지 못했습니다. var/api.log 파일에서 원인을 확인하세요.")
+    st.button("다시 시도")
     st.stop()
 
+
+health_info = connect()
 if "view" not in st.session_state:
-    linked = st.query_params.get("incident")
-    st.session_state.view, st.session_state.incident_id = ("incident" if linked else "new"), linked
-sidebar(health_info)
-if st.session_state.view == "knowledge":
-    knowledge_page()
-elif st.session_state.view == "incident":
+    linked, page = st.query_params.get("incident"), st.query_params.get("page")
+    st.session_state.view = "incident" if linked else page if page in (*MENU, "new") else "home"
+    st.session_state.incident_id = linked
+navigation()
+if st.session_state.view == "incident":
     incident_page(st.session_state.incident_id)
 else:
-    new_page(health_info["provider"])
+    {"home": home_page, "incidents": incidents_page, "knowledge": knowledge_page, "new": new_page}[st.session_state.view]()
+footer(health_info)

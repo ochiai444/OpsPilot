@@ -70,6 +70,16 @@ def create_app(llm=None, embedder=None) -> FastAPI:
     async def samples(svc: IncidentService = Depends(service)):
         return json.loads((svc.settings.data_dir / "ops" / "samples.json").read_text(encoding="utf-8"))
 
+    @app.get("/api/services")
+    async def services(svc: IncidentService = Depends(service)):
+        """가상 서비스 목록과 장애 시점 지표."""
+        load = lambda name: json.loads((svc.settings.data_dir / "ops" / f"{name}.json").read_text(encoding="utf-8"))
+        metrics = load("metrics")
+        return [
+            {"name": name, "description": info["description"], "error_rates": [m["error_rate_pct"] for m in metrics[name]]}
+            for name, info in load("topology").items()
+        ]
+
     @app.get("/api/incidents")
     async def incidents(svc: IncidentService = Depends(service)):
         return svc.store.recent()

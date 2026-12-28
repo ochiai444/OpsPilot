@@ -108,3 +108,9 @@ def test_pending_approval_survives_restart(settings, fake_llm):
     with TestClient(create_app(llm=fake_llm, embedder=HashEmbedder())) as second:
         assert approve(second, data).status_code == 202
         assert wait_for(second, data["id"], "completed")["recovery"][0]["recovered"] is True
+
+
+def test_service_board_shows_virtual_services_without_answers(client):
+    services = client.get("/api/services").json()
+    assert {"payment-api", "auth-gateway"} <= {s["name"] for s in services} and all(len(s["error_rates"]) > 1 for s in services)
+    assert set(services[0]) == {"name", "description", "error_rates"}  # 시뮬레이터 정답은 노출하지 않는다

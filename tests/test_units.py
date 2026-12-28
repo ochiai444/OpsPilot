@@ -161,17 +161,18 @@ def test_stalled_gemini_request_times_out(settings, monkeypatch):
     silent = socket.create_server(("127.0.0.1", 0))
     monkeypatch.setenv("GEMINI_API_KEY", "g")
     monkeypatch.setattr(llm, "RetryingGemini", lambda **k: llm_class(
-        base_url=f"http://127.0.0.1:{silent.getsockname()[1]}", **(k | {"max_retries": 1})))
+        base_url=f"http://127.0.0.1:{silent.getsockname()[1]}", **k))
     monkeypatch.setattr(settings, "llm_provider", "gemini")
     monkeypatch.setattr(settings, "gemini_rpm", 6000)
     monkeypatch.setattr(settings, "llm_timeout", 1)
+    monkeypatch.setattr(llm_class, "_paused", {})
     messages = []
     monkeypatch.setattr(llm.log, "warning", lambda *a: messages.append(a))
     started = time.time()
     with pytest.raises(Exception) as error:
         asyncio.run(llm.LLM(settings).text("s", "u"))
     silent.close()
-    assert time.time() - started < 15 and len(messages) == 3 and "연결할 수 없습니다" in llm.friendly_error(error.value)
+    assert time.time() - started < 15 and len(messages) == 4 and "연결할 수 없습니다" in llm.friendly_error(error.value)
 
 
 def test_dropped_connection_is_retried(settings, monkeypatch):
@@ -221,10 +222,87 @@ def test_daily_quota_switches_model(settings, monkeypatch):
 
     monkeypatch.setenv("GEMINI_API_KEY", "g")
     monkeypatch.setattr(ChatGoogleGenerativeAI, "_agenerate", limited)
-    monkeypatch.setattr(llm.RetryingGemini, "_exhausted", {})
+    monkeypatch.setattr(llm.RetryingGemini, "_paused", {})
     monkeypatch.setattr(settings, "llm_provider", "gemini")
     monkeypatch.setattr(settings, "gemini_rpm", 6000)
     client = llm.LLM(settings)
     assert asyncio.run(client.text("s", "u")) == asyncio.run(client.text("s", "u")) == "전환"
     assert used == ["gemini-4-hydrogen", "gemini-3.6-flash", "gemini-3.6-flash"]  # 두 번째부터는 바로 다음 모델
     assert client._model(deep=False).model == "gemini-3.5-flash-lite"
+
+
+def test_slow_or_failing_server_switches_model(settings, monkeypatch):
+    """실제 HTTP로 504, 무응답, 분당 한도를 흉내 내고 다음 모델로 넘어가는지 확인한다."""
+    import asyncio
+    import threading
+    import time
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    import app.llm as llm
+
+    calls, behavior, llm_class = [], {}, llm.RetryingGemini
+    ok = {"candidates": [{"content": {"role": "model", "parts": [{"text": "응답"}]}, "finishReason": "STOP"}]}
+    replies = {
+        "ok": (200, ok),
+        "504": (504, {"error": {"code": 504, "message": "Deadline expired", "status": "DEADLINE_EXCEEDED"}}),
+        "503": (503, {"error": {"code": 503, "message": "overloaded", "status": "UNAVAILABLE"}}),
+        "minute": (429, {"error": {"code": 429, "message": "quota", "status": "RESOURCE_EXHAUSTED", "details": [
+            {"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}, {"retryDelay": "7s"}]}}),
+    }
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.rfile.read(int(self.headers["content-length"]))
+            model = self.path.split("models/")[1].split(":")[0]
+            calls.append(model)
+            kind = behavior.get(model, "ok")
+            if kind == "stall":
+                time.sleep(3)
+                return
+            status, body = replies[kind]
+            data = json.dumps(body).encode()
+            self.send_response(status)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    waits = []
+
+    async def no_wait(seconds):
+        waits.append(seconds)
+        llm_class._paused.clear()
+        behavior.clear()
+
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.setattr(llm, "RetryingGemini", lambda **k: llm_class(base_url=f"http://127.0.0.1:{server.server_port}", **k))
+    monkeypatch.setattr(settings, "llm_provider", "gemini")
+    monkeypatch.setattr(settings, "gemini_rpm", 60000)
+    monkeypatch.setattr(settings, "llm_timeout", 1)
+    monkeypatch.setattr(settings, "gemini_fallback_models", "second,third")
+    main = "gemini-4-hydrogen"
+
+    def ask(**kinds):
+        calls.clear()
+        behavior.clear()
+        behavior.update({main if k == "main" else k: v for k, v in kinds.items()})
+        assert asyncio.run(llm.LLM(settings).text("s", "u")) == "응답"
+        return list(calls)
+
+    monkeypatch.setattr(llm_class, "_paused", {})
+    assert ask(main="504") == [main, "second"]  # 같은 모델을 반복하지 않고 바로 전환
+    assert ask() == ["second"]  # 쉬는 동안에는 느린 모델을 건너뛴다
+    llm_class._paused.clear()
+    assert ask(main="stall", second="503") == [main, "second", "third"]
+    llm_class._paused.clear()
+    assert ask(main="minute") == [main, "second"] and llm_class._paused[main] - time.time() < 9
+    llm_class._paused.clear()
+    monkeypatch.setattr(llm, "asyncio", type("A", (), {"sleep": staticmethod(no_wait)}))
+    assert ask(main="minute", second="minute", third="minute") == [main, "second", "third", main]  # 잠시 기다린 뒤 한 번 더
+    assert len(waits) == 1 and waits[0] <= 8
+    server.shutdown()

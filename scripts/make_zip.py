@@ -23,7 +23,7 @@ def main() -> None:
     files = []
     for folder, dirs, names in os.walk(ROOT):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
-        files += [Path(folder) / n for n in sorted(names) if n != ".env" and not n.endswith((".zip", ".pyc"))]
+        files += [Path(folder) / n for n in sorted(names) if n != ".env" and not n.endswith((".zip", ".pyc", "데모영상.mp4"))]  # 같은 영상이 docs/demo.mp4에 있다
     keys = secrets()
     for path in files:
         if any(key in path.read_bytes() for key in keys):

@@ -24,9 +24,9 @@ class Settings(BaseSettings):
     llm_provider: Literal["auto", "anthropic", "gemini"] = "auto"
     llm_model: str = ""
     llm_model_light: str = ""
-    gemini_fallback_models: str = "gemini-3.6-flash,gemini-3.8-flash,gemini-3.5-flash-lite"
+    gemini_fallback_models: str = "gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.8-flash"
     gemini_rpm: float = 8
-    llm_timeout: float = 120  # 응답이 멈춘 요청을 끊고 다시 시도하는 시간(초)
+    llm_timeout: float = 120  # 이 시간(초) 안에 답이 없으면 다음 모델로 바꾼다
     llm_effort_light: str = "low"
     llm_effort_deep: str = "medium"
     llm_fallback: bool = True

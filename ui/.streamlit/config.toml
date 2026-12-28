@@ -1,0 +1,15 @@
+[theme]
+base = "light"
+primaryColor = "#0B6B4F"
+backgroundColor = "#F7F8F6"
+secondaryBackgroundColor = "#EDF1EE"
+textColor = "#12211C"
+borderColor = "#D6DED8"
+baseRadius = "8px"
+font = "'Pretendard Variable':https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css, 'Malgun Gothic', 'Noto Sans KR', sans-serif"
+[browser]
+gatherUsageStats = false
+[client]
+toolbarMode = "minimal"
+[server]
+maxUploadSize = 1
